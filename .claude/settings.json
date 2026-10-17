@@ -13,5 +13,11 @@
       "Bash([ -d \"server/node_modules/$p\" ])",
       "Bash(node -e \"try{const s=require\\('sharp'\\);console.log\\('sharp OK', s.versions?.sharp||''\\);}catch\\(e\\){console.log\\('no top-level sharp:', e.message.split\\('\\\\n'\\)[0]\\);}\")"
     ]
+  },
+  "enabledPlugins": {
+    "expo@claude-plugins-official": true,
+    "building-react-native-apps@callstack-agent-skills": true,
+    "testing-react-native-apps@callstack-agent-skills": true,
+    "mobile-taste-skill@dotclaude": true
   }
 }
