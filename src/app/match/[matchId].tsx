@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
@@ -26,7 +26,7 @@ export default function MatchScreen() {
   const { matchId, puuid } = useLocalSearchParams<{ matchId: string; puuid: string }>();
   const { data, isLoading, isError, error, refetch } = useMatch(matchId);
 
-  const now = useMemo(() => Date.now(), []);
+  const [now] = useState(() => Date.now());
   const championName = useChampionName();
 
   if (isLoading) {
