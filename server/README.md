@@ -1,5 +1,8 @@
 # LoL History — Riot API 프록시
 
+> 지금 앱은 이 프록시를 쓰지 않고 Riot API를 직접 호출합니다(개인 빌드 전용). 아래 내용은 프록시 경유로 되돌릴 때 참고합니다.
+> 되돌릴 때는 `src/api/client.ts`의 `buildUrl`과 헤더 주입을 프록시 주소로 바꾸고, 루트에 `EXPO_PUBLIC_API_BASE`를 다시 둡니다.
+
 Riot API 키를 은닉하기 위한 패스스루 프록시입니다. 앱은 이 프록시에만 통신하고,
 프록시가 `X-Riot-Token` 헤더로 키를 주입합니다. (Riot은 CORS 미지원 + 클라이언트 키 노출 금지)
 
