@@ -1,4 +1,4 @@
-/** 앱 클라이언트 상태: 최근 검색, 즐겨찾기 (AsyncStorage 영속). 지역은 KR 고정이라 저장하지 않음. */
+/** 앱 클라이언트 상태: Riot API 키, 최근 검색, 즐겨찾기 (AsyncStorage 영속). 지역은 KR 고정이라 저장하지 않음. */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -20,6 +20,9 @@ export function summonerKey(gameName: string, tagLine: string): string {
 const MAX_RECENT = 15;
 
 type AppState = {
+  /** Riot API 키. 앱에서만 쓰는 개인 빌드라 기기에 보관한다 (배포본 아님). */
+  apiKey: string;
+  setApiKey: (key: string) => void;
   recentSearches: SummonerRef[];
   favorites: SummonerRef[];
   addRecent: (ref: SummonerRef) => void;
@@ -32,8 +35,11 @@ type AppState = {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
+      apiKey: '',
       recentSearches: [],
       favorites: [],
+
+      setApiKey: (key) => set({ apiKey: key.trim() }),
 
       addRecent: (ref) =>
         set((state) => {
@@ -75,6 +81,7 @@ export const useAppStore = create<AppState>()(
       name: 'llog-store',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
+        apiKey: state.apiKey,
         recentSearches: state.recentSearches,
         favorites: state.favorites,
       }),

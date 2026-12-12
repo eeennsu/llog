@@ -1,15 +1,16 @@
 /**
- * 프록시 경유 Riot API 클라이언트.
+ * Riot API 클라이언트 (직접 호출).
  *
- * 앱은 Riot API 키를 절대 갖지 않는다. 모든 Riot 요청은
- *   ${API_BASE}/api/riot/<hostKey>/<riot path>
- * 형태로 프록시(server/)에 전달되고, 프록시가 키를 주입한다.
+ * 개인 빌드 전용이다. 남에게 배포하지 않으므로 프록시(server/)를 거치지 않고
+ *   https://<hostKey>.api.riotgames.com/<riot path>
+ * 로 바로 호출하고, 기기에 저장된 키를 X-Riot-Token 헤더로 넣는다.
+ * 키는 앱 번들이 아니라 홈 화면에서 입력받아 AsyncStorage에 둔다 — 키가 만료돼도
+ * 재빌드 없이 폰에서 교체할 수 있다.
  *
- * hostKey 예: 'kr', 'na1' (platform) / 'asia', 'americas' (regional)
+ * hostKey 예: 'kr' (platform) / 'asia' (regional)
  */
 
-const API_BASE =
-  process.env.EXPO_PUBLIC_API_BASE?.replace(/\/$/, '') || 'http://localhost:3000';
+import { useAppStore } from '@/store/useAppStore';
 
 export class ApiError extends Error {
   status: number;
@@ -27,7 +28,7 @@ function messageForStatus(status: number, fallback: string): string {
       return '잘못된 요청입니다. 입력값을 확인해 주세요.';
     case 401:
     case 403:
-      return '전적 서버의 API 키가 만료되어 지금은 조회할 수 없습니다.';
+      return 'Riot API 키가 만료되었거나 잘못되었습니다. 홈 화면에서 키를 다시 등록해 주세요.';
     case 404:
       return '해당 소환사 또는 데이터를 찾을 수 없습니다.';
     case 429:
@@ -36,7 +37,7 @@ function messageForStatus(status: number, fallback: string): string {
     case 502:
     case 503:
     case 504:
-      return 'Riot 서버 또는 프록시에 일시적 오류가 발생했습니다.';
+      return 'Riot 서버에 일시적 오류가 발생했습니다.';
     default:
       return fallback || '알 수 없는 오류가 발생했습니다.';
   }
@@ -52,7 +53,7 @@ export type QueryParams = Record<string, string | number | undefined>;
 
 function buildUrl(hostKey: string, path: string, query?: QueryParams): string {
   const cleanPath = path.replace(/^\//, '');
-  const url = new URL(`${API_BASE}/api/riot/${hostKey}/${cleanPath}`);
+  const url = new URL(`https://${hostKey}.api.riotgames.com/${cleanPath}`);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
@@ -66,15 +67,23 @@ export async function riotFetch<T>(
   path: string,
   query?: QueryParams,
 ): Promise<T> {
+  const apiKey = useAppStore.getState().apiKey;
+  if (!apiKey) {
+    // 401 로 던져야 queryClient 의 retry 정책이 재시도하지 않는다
+    throw new ApiError(401, 'Riot API 키가 없습니다. 홈 화면에서 키를 등록해 주세요.');
+  }
+
   const url = buildUrl(hostKey, path, query);
 
   let res: Response;
   try {
-    res = await fetch(url, { headers: { Accept: 'application/json' } });
-  } catch (e) {
+    res = await fetch(url, {
+      headers: { Accept: 'application/json', 'X-Riot-Token': apiKey },
+    });
+  } catch {
     throw new ApiError(
       0,
-      '전적 서버에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요.',
+      'Riot 서버에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요.',
     );
   }
 

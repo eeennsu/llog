@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiKeyCard } from '@/components/ApiKeyCard';
 import { SearchBar } from '@/components/SearchBar';
 import { SummonerRow } from '@/components/SummonerRow';
 import { EmptyState } from '@/components/ui/States';
@@ -107,6 +108,8 @@ export default function HomeScreen() {
             </Pressable>
           ) : null}
         </View>
+
+        <ApiKeyCard />
 
         {shownFavorites.length > 0 ? (
           <Section title="즐겨찾기">
