@@ -46,7 +46,7 @@ OP.GG·딥롤 같은 대형 전적 사이트 대비:
 ## Brand Commitments
 
 - 이름: **LLog**. 앱 아이콘·스플래시는 `assets/images/`(`scripts/generate-brand-assets.js`로 생성).
-- 다크 전용. 강조색은 시안 하나만 의도 있는 지점에 사용한다(기존 코드와 CLAUDE.md에 확정된 규칙).
+- OS 라이트/다크 자동 전환. 인셋 그룹 시트 레이아웃에 라이트(쿨 그레이·차콜·골드)와 다크(매트 블랙·앰버 골드) 팔레트를 얹는다. 승/패 블루·레드는 결과 표시에만 쓴다.
 - Riot Games와 무관한 비공식 앱이다. Riot 로고·공식 브랜딩을 차용하지 않는다.
 
 ## Evidence on Hand
