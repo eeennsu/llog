@@ -4,7 +4,7 @@ import { View, StyleSheet } from 'react-native';
 import { profileIconUrl } from '@/api/ddragon';
 import { Text } from '@/components/ui/Text';
 import { useStaticData } from '@/hooks/useStaticData';
-import { colors, radii } from '@/theme';
+import { radii, useTheme } from '@/theme';
 
 export function ProfileAvatar({
   iconId,
@@ -15,6 +15,7 @@ export function ProfileAvatar({
   size?: number;
   level?: number;
 }) {
+  const { colors } = useTheme();
   const { data } = useStaticData();
   const uri =
     data && iconId !== undefined ? profileIconUrl(data.version, iconId) : undefined;
@@ -23,13 +24,21 @@ export function ProfileAvatar({
     <View style={{ width: size, height: size }}>
       <Image
         source={uri ? { uri } : undefined}
-        style={[styles.icon, { width: size, height: size, borderRadius: radii.md }]}
+        style={[
+          styles.icon,
+          {
+            width: size,
+            height: size,
+            borderRadius: radii.md,
+            backgroundColor: colors.surfaceSunken,
+          },
+        ]}
         contentFit="cover"
         transition={150}
       />
       {level !== undefined ? (
-        <View style={styles.levelBadge}>
-          <Text variant="micro" color="text" tabular>
+        <View style={[styles.levelBadge, { backgroundColor: colors.text }]}>
+          <Text variant="micro" color={colors.bg} tabular style={styles.levelText}>
             {level}
           </Text>
         </View>
@@ -40,21 +49,21 @@ export function ProfileAvatar({
 
 const styles = StyleSheet.create({
   icon: {
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    overflow: 'hidden',
   },
   levelBadge: {
     position: 'absolute',
-    bottom: -6,
+    bottom: -5,
     alignSelf: 'center',
     minWidth: 22,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: radii.sm,
-    backgroundColor: colors.bg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
     alignItems: 'center',
+  },
+  levelText: {
+    fontSize: 10,
+    lineHeight: 13,
+    fontWeight: '700',
   },
 });

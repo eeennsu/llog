@@ -3,13 +3,14 @@ import { Pressable, View, StyleSheet } from 'react-native';
 
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { Text } from '@/components/ui/Text';
-import { colors, radii, spacing } from '@/theme';
+import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 export function ProfileHeader({
   gameName,
   tagLine,
   profileIconId,
   level,
+  summaryLine,
   favorite,
   onToggleFavorite,
 }: {
@@ -17,38 +18,48 @@ export function ProfileHeader({
   tagLine: string;
   profileIconId?: number;
   level?: number;
+  /** 이름 아래 한 줄 요약 (예: 'KR 서버 · 최근 9판 67% 승률') */
+  summaryLine?: string;
   favorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
-      <ProfileAvatar iconId={profileIconId} size={72} level={level} />
+      <ProfileAvatar iconId={profileIconId} size={60} level={level} />
       <View style={styles.info}>
         <View style={styles.nameRow}>
           <Text variant="h1" numberOfLines={1} style={styles.name}>
             {gameName}
           </Text>
-          <Text variant="title" color="textMuted">
+          <Text variant="bodyStrong" color="textMuted">
             #{tagLine}
           </Text>
         </View>
+        {summaryLine ? (
+          <Text variant="caption" color="textSecondary" tabular numberOfLines={1}>
+            {summaryLine}
+          </Text>
+        ) : null}
       </View>
       <Pressable
         onPress={onToggleFavorite}
-        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
         accessibilityState={{ selected: favorite }}
         style={({ pressed }) => [
           styles.favBtn,
           {
-            borderColor: favorite ? colors.primaryBorder : colors.border,
-            backgroundColor: favorite ? colors.primarySurface : colors.transparent,
+            backgroundColor: favorite ? colors.highlightSurface : colors.surface,
           },
-          pressed && { backgroundColor: colors.hover },
+          pressed && { opacity: 0.75 },
         ]}
       >
-        <Feather name="star" size={18} color={favorite ? colors.primary : colors.textMuted} />
+        <Feather
+          name="star"
+          size={18}
+          color={favorite ? colors.highlight : colors.textMuted}
+        />
       </Pressable>
     </View>
   );
@@ -58,16 +69,20 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   info: { flex: 1, gap: 2 },
-  nameRow: { gap: 2 },
-  name: { maxWidth: '100%' },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.xs,
+    flexWrap: 'wrap',
+  },
+  name: { flexShrink: 1 },
   favBtn: {
-    width: 40,
-    height: 40,
+    width: touchTarget,
+    height: touchTarget,
     borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

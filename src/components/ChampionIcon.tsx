@@ -4,7 +4,7 @@ import { View, StyleSheet } from 'react-native';
 import { championIconUrl } from '@/api/ddragon';
 import { Text } from '@/components/ui/Text';
 import { useStaticData } from '@/hooks/useStaticData';
-import { colors, radii } from '@/theme';
+import { radii, useTheme } from '@/theme';
 
 type Props = {
   /** match-v5 의 championName (이미 이미지 id, 예: 'Aatrox') */
@@ -24,6 +24,7 @@ export function ChampionIcon({
   level,
   rounded,
 }: Props) {
+  const { colors } = useTheme();
   const { data } = useStaticData();
 
   let imageId = championName;
@@ -31,19 +32,22 @@ export function ChampionIcon({
     imageId = data.champions[String(championKey)]?.id;
   }
   const uri = data && imageId ? championIconUrl(data.version, imageId) : undefined;
-  const borderRadius = rounded ? size / 2 : radii.sm;
+  const borderRadius = rounded ? size / 2 : radii.md;
 
   return (
     <View style={{ width: size, height: size }}>
       <Image
         source={uri ? { uri } : undefined}
-        style={[styles.icon, { width: size, height: size, borderRadius }]}
+        style={[
+          styles.icon,
+          { width: size, height: size, borderRadius, backgroundColor: colors.surfaceSunken },
+        ]}
         contentFit="cover"
         transition={120}
       />
       {level !== undefined ? (
-        <View style={styles.levelBadge}>
-          <Text variant="micro" color="text" tabular>
+        <View style={[styles.levelBadge, { backgroundColor: colors.text }]}>
+          <Text variant="micro" color={colors.bg} tabular style={styles.levelText}>
             {level}
           </Text>
         </View>
@@ -54,18 +58,20 @@ export function ChampionIcon({
 
 const styles = StyleSheet.create({
   icon: {
-    backgroundColor: colors.surfaceElevated,
+    overflow: 'hidden',
   },
   levelBadge: {
     position: 'absolute',
-    bottom: -4,
-    left: -4,
-    minWidth: 18,
-    paddingHorizontal: 4,
-    borderRadius: radii.sm,
-    backgroundColor: colors.bg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
+    bottom: -3,
+    left: -3,
+    minWidth: 16,
+    paddingHorizontal: 3,
+    borderRadius: 4,
     alignItems: 'center',
+  },
+  levelText: {
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: '700',
   },
 });

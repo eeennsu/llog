@@ -1,7 +1,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
-import { colors, radii, spacing, touchTarget } from '@/theme';
+import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 type Option<T extends string> = { key: T; label: string };
 
@@ -11,10 +11,11 @@ type Props<T extends string> = {
   onChange: (key: T) => void;
 };
 
-/** 재사용 가능한 세그먼트 토글. 선택 세그먼트만 옅은 시안 표면 + 시안 텍스트 */
+/** C 레이아웃 캡슐형 뷰 전환 탭. 선택 탭만 채운 캡슐 */
 export function SegmentedToggle<T extends string>({ options, value, onChange }: Props<T>) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.container} accessibilityRole="tablist">
+    <View style={styles.row} accessibilityRole="tablist">
       {options.map((opt) => {
         const selected = opt.key === value;
         return (
@@ -23,19 +24,30 @@ export function SegmentedToggle<T extends string>({ options, value, onChange }: 
             onPress={() => onChange(opt.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={({ pressed }) => [
-              styles.segment,
-              selected && styles.segmentSelected,
-              pressed && !selected && { backgroundColor: colors.hover },
-            ]}
+            style={styles.hit}
           >
-            <Text
-              variant="bodyStrong"
-              color={selected ? 'primary' : 'textSecondary'}
-              align="center"
-            >
-              {opt.label}
-            </Text>
+            {({ pressed }) => (
+              <View
+                style={[
+                  styles.capsule,
+                  {
+                    backgroundColor: selected
+                      ? colors.primary
+                      : pressed
+                        ? colors.hover
+                        : colors.surface,
+                  },
+                ]}
+              >
+                <Text
+                  variant="bodyStrong"
+                  color={selected ? 'onPrimary' : 'textSecondary'}
+                  style={styles.label}
+                >
+                  {opt.label}
+                </Text>
+              </View>
+            )}
           </Pressable>
         );
       })}
@@ -44,24 +56,23 @@ export function SegmentedToggle<T extends string>({ options, value, onChange }: 
 }
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    padding: spacing.xxs,
-    gap: spacing.xxs,
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginVertical: -4,
   },
-  segment: {
-    flex: 1,
-    // 트랙 패딩(2+2) 포함 48dp
-    minHeight: touchTarget - spacing.xxs * 2,
+  hit: {
+    minHeight: touchTarget,
     justifyContent: 'center',
-    paddingVertical: spacing.xs,
-    borderRadius: radii.sm,
   },
-  segmentSelected: {
-    backgroundColor: colors.primarySurface,
+  capsule: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.pill,
+  },
+  label: {
+    fontSize: 13,
+    lineHeight: 18,
   },
 });

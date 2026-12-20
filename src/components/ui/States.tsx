@@ -2,9 +2,10 @@ import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, View, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
-import { colors, radii, spacing, touchTarget } from '@/theme';
+import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 export function Loading({ label }: { label?: string }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.center} accessible accessibilityLabel={label ?? '불러오는 중'}>
       <ActivityIndicator color={colors.primary} />
@@ -24,14 +25,17 @@ export function ErrorView({
   message: string;
   onRetry?: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.center}>
-      <Feather name="alert-triangle" size={28} color={colors.textMuted} />
+      <View style={[styles.iconBox, { backgroundColor: colors.lossSurface }]}>
+        <Feather name="alert-triangle" size={24} color={colors.loss} />
+      </View>
       <Text
         variant="body"
         color="textSecondary"
         align="center"
-        style={{ marginTop: spacing.md, maxWidth: 280 }}
+        style={{ marginTop: spacing.md, maxWidth: 320 }}
       >
         {message}
       </Text>
@@ -40,10 +44,14 @@ export function ErrorView({
           onPress={onRetry}
           accessibilityRole="button"
           accessibilityLabel="다시 시도"
-          style={({ pressed }) => [styles.retry, pressed && { backgroundColor: colors.hover }]}
+          style={({ pressed }) => [
+            styles.retry,
+            { backgroundColor: colors.primary },
+            pressed && { opacity: 0.85 },
+          ]}
         >
-          <Feather name="rotate-cw" size={14} color={colors.primary} />
-          <Text variant="bodyStrong" color="primary">
+          <Feather name="rotate-cw" size={14} color={colors.onPrimary} />
+          <Text variant="bodyStrong" color="onPrimary">
             다시 시도
           </Text>
         </Pressable>
@@ -61,10 +69,13 @@ export function EmptyState({
   title: string;
   description?: string;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.center}>
-      <Feather name={icon} size={28} color={colors.textDisabled} />
-      <Text variant="title" color="textSecondary" style={{ marginTop: spacing.md }}>
+      <View style={[styles.iconBox, { backgroundColor: colors.surface }]}>
+        <Feather name={icon} size={22} color={colors.textMuted} />
+      </View>
+      <Text variant="title" color="text" style={{ marginTop: spacing.md }}>
         {title}
       </Text>
       {description ? (
@@ -72,7 +83,7 @@ export function EmptyState({
           variant="caption"
           color="textMuted"
           align="center"
-          style={{ marginTop: spacing.xs, maxWidth: 280 }}
+          style={{ marginTop: spacing.xs, maxWidth: 260 }}
         >
           {description}
         </Text>
@@ -89,16 +100,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.huge,
     paddingHorizontal: spacing.xl,
   },
+  iconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   retry: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     marginTop: spacing.lg,
     minHeight: touchTarget,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
     borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.primaryBorder,
-    backgroundColor: colors.primarySurface,
   },
 });

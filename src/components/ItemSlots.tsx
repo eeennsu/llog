@@ -7,7 +7,7 @@ import { ParticipantDto } from '@/types/riot';
 import { spacing } from '@/theme';
 
 /** 아이템 6칸 + 장신구(item6) */
-export function ItemSlots({ p, size = 22 }: { p: ParticipantDto; size?: number }) {
+export function ItemSlots({ p, size = 20 }: { p: ParticipantDto; size?: number }) {
   const { data } = useStaticData();
   const version = data?.version;
 
@@ -16,14 +16,14 @@ export function ItemSlots({ p, size = 22 }: { p: ParticipantDto; size?: number }
   return (
     <View style={styles.row}>
       {main.map((id, i) => (
-        <Sprite key={i} uri={version ? itemIconUrl(version, id) : null} size={size} />
+        <Sprite key={i} uri={version && id ? itemIconUrl(version, id) : null} size={size} />
       ))}
       <View style={{ width: spacing.xxs }} />
-      <Sprite uri={version ? itemIconUrl(version, p.item6) : null} size={size} rounded />
+      <Sprite uri={version && p.item6 ? itemIconUrl(version, p.item6) : null} size={size} rounded />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });

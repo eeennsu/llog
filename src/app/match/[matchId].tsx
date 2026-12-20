@@ -20,9 +20,10 @@ import {
   queueName,
   timeAgo,
 } from '@/lib/lol';
-import { colors, outcomeColors, spacing } from '@/theme';
+import { outcomeColors, spacing, useTheme } from '@/theme';
 
 export default function MatchScreen() {
+  const { colors } = useTheme();
   const { matchId, puuid } = useLocalSearchParams<{ matchId: string; puuid: string }>();
   const { data, isLoading, isError, error, refetch } = useMatch(matchId);
 
@@ -31,7 +32,7 @@ export default function MatchScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['bottom']}>
         <Loading label="매치 정보를 불러오는 중…" />
       </SafeAreaView>
     );
@@ -39,7 +40,7 @@ export default function MatchScreen() {
 
   if (isError || !data) {
     return (
-      <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['bottom']}>
         <ErrorView
           message={error?.message ?? '매치를 불러오지 못했습니다.'}
           onRetry={isRetryable(error) ? () => refetch() : undefined}
@@ -65,36 +66,47 @@ export default function MatchScreen() {
   ];
   if (me?.teamId === 200) sides.reverse();
 
-  const oc = me ? outcomeColors(me.win, remake) : null;
+  const oc = me ? outcomeColors(me.win, remake, colors) : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Card style={styles.summary}>
           <View style={styles.summaryTop}>
-            <Text variant="title">{queueName(data.info.queueId)}</Text>
-            {me && oc ? (
-              <Text variant="title" style={{ color: oc.main }}>
-                {outcomeLabel(me.win, remake)}
-              </Text>
-            ) : null}
+            <Text variant="h2" color={oc ? oc.main : 'text'}>
+              {me && oc ? outcomeLabel(me.win, remake) : queueName(data.info.queueId)}
+            </Text>
+            <Text variant="caption" color="textMuted" tabular>
+              {queueName(data.info.queueId)} · {timeAgo(data.info.gameStartTimestamp, now)} ·{' '}
+              {formatDuration(data.info.gameDuration)}
+            </Text>
           </View>
-          <Text variant="caption" color="textMuted" tabular>
-            {timeAgo(data.info.gameStartTimestamp, now)} · {formatDuration(data.info.gameDuration)}
-          </Text>
+
           {me ? (
-            <Text variant="caption" color="textSecondary" tabular style={{ marginTop: spacing.xs }}>
-              {championName(me.championId, me.championName)} · {me.kills}/{me.deaths}/{me.assists} (
-              {formatKda(me.kills, me.deaths, me.assists)})
+            <View style={styles.kdaRow}>
+              <Text variant="display" tabular style={styles.heroKda}>
+                {me.kills}/<Text variant="display" color="loss" style={styles.heroKda}>{me.deaths}</Text>/{me.assists}
+              </Text>
+              <Text variant="bodyStrong" color="textSecondary" tabular>
+                {formatKda(me.kills, me.deaths, me.assists)}
+              </Text>
+            </View>
+          ) : null}
+
+          {me ? (
+            <Text variant="caption" color="textMuted">
+              {championName(me.championId, me.championName)}
             </Text>
           ) : null}
+
           {remake ? (
             <Text variant="caption" color="textMuted">
               5분 미만 다시하기 게임은 통계에 포함되지 않습니다.
             </Text>
           ) : null}
+
           {myBadges.length > 0 ? (
-            <View style={{ marginTop: spacing.sm }}>
+            <View style={{ marginTop: spacing.xs }}>
               <BadgeList badges={myBadges} />
             </View>
           ) : null}
@@ -122,12 +134,22 @@ export default function MatchScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.huge },
-  summary: { gap: spacing.xs },
+  safe: { flex: 1 },
+  content: { padding: spacing.lg, gap: spacing.lg + 2, paddingBottom: spacing.huge },
+  summary: { gap: spacing.xs + 2 },
   summaryTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+  },
+  kdaRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm + 2,
+  },
+  heroKda: {
+    fontSize: 26,
+    lineHeight: 32,
   },
 });

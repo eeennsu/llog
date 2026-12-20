@@ -2,8 +2,9 @@ import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, TextInput, View, StyleSheet } from 'react-native';
 
+import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
-import { colors, radii, spacing, touchTarget, typography } from '@/theme';
+import { radii, spacing, touchTarget, typography, useTheme } from '@/theme';
 
 export function SearchBar({
   onSubmit,
@@ -17,6 +18,7 @@ export function SearchBar({
   error?: string | null;
   autoFocus?: boolean;
 }) {
+  const { colors } = useTheme();
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
 
@@ -29,15 +31,24 @@ export function SearchBar({
     if (value.trim()) onSubmit(value);
   };
 
+  const hasText = value.trim().length > 0;
+
   return (
-    <View>
+    <Card style={styles.card}>
       <View
         style={[
           styles.bar,
-          { borderColor: focused ? colors.primaryBorder : colors.border },
+          {
+            backgroundColor: colors.surfaceSunken,
+            borderColor: focused ? colors.primaryBorder : colors.transparent,
+          },
         ]}
       >
-        <Feather name="search" size={18} color={focused ? colors.primary : colors.textMuted} />
+        <Feather
+          name="search"
+          size={18}
+          color={focused ? colors.primary : colors.textSecondary}
+        />
         <TextInput
           value={value}
           onChangeText={change}
@@ -52,50 +63,97 @@ export function SearchBar({
           autoCorrect={false}
           autoFocus={autoFocus}
           returnKeyType="search"
-          style={styles.input}
+          style={[styles.input, { color: colors.text }]}
           selectionColor={colors.primary}
         />
         {value.length > 0 ? (
           <Pressable
             onPress={() => change('')}
-            hitSlop={16}
+            hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel="입력 지우기"
+            style={styles.clearBtn}
           >
             <Feather name="x" size={16} color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
-      {error ? (
-        <Text
-          variant="caption"
-          color="loss"
-          accessibilityLiveRegion="polite"
-          style={{ marginTop: spacing.sm, marginLeft: spacing.xs }}
+
+      <View style={styles.footer}>
+        {error ? (
+          <Text
+            variant="caption"
+            color="loss"
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1 }}
+          >
+            {error}
+          </Text>
+        ) : (
+          <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
+            예: 협곡의별#KR1
+          </Text>
+        )}
+
+        <Pressable
+          onPress={submit}
+          disabled={!hasText}
+          accessibilityRole="button"
+          accessibilityLabel="전적 검색"
+          style={({ pressed }) => [
+            styles.submitBtn,
+            { backgroundColor: hasText ? colors.primary : colors.chipBg },
+            pressed && hasText ? { opacity: 0.85 } : null,
+          ]}
         >
-          {error}
-        </Text>
-      ) : null}
-    </View>
+          <Text variant="caption" color={hasText ? 'onPrimary' : 'textDisabled'} style={styles.submitText}>
+            전적 검색
+          </Text>
+        </Pressable>
+      </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    gap: spacing.md,
+  },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: touchTarget,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    backgroundColor: colors.surfaceSunken,
+    minHeight: touchTarget + 2,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,
-    color: colors.text,
     fontSize: typography.title.fontSize,
-    paddingVertical: spacing.md,
+    fontWeight: '500',
+    paddingVertical: spacing.sm,
     paddingHorizontal: 0,
+  },
+  clearBtn: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  submitBtn: {
+    minHeight: 38,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.md,
+  },
+  submitText: {
+    fontWeight: '700',
   },
 });

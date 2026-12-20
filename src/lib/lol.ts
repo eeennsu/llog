@@ -116,6 +116,34 @@ export function tierRankLabel(tier: string, rank: string): string {
   return APEX_TIERS.has(tier?.toUpperCase()) ? label : `${label} ${rank}`;
 }
 
+const TIER_INITIALS: Record<string, string> = {
+  IRON: 'I',
+  BRONZE: 'B',
+  SILVER: 'S',
+  GOLD: 'G',
+  PLATINUM: 'P',
+  EMERALD: 'E',
+  DIAMOND: 'D',
+  MASTER: 'M',
+  GRANDMASTER: 'GM',
+  CHALLENGER: 'C',
+};
+
+const ROMAN_TO_NUM: Record<string, string> = {
+  I: '1',
+  II: '2',
+  III: '3',
+  IV: '4',
+};
+
+/** 랭크 모노그램 표기 (예: 'E2', 'P1', 'GM', 'C') */
+export function tierMonogram(tier: string, rank: string): string {
+  const upper = tier?.toUpperCase() ?? '';
+  const initial = TIER_INITIALS[upper] ?? '?';
+  if (APEX_TIERS.has(upper)) return initial;
+  return `${initial}${ROMAN_TO_NUM[rank?.toUpperCase()] ?? ''}`;
+}
+
 /** 티어 대표 색상 */
 export function tierColor(tier: string): string {
   switch (tier?.toUpperCase()) {

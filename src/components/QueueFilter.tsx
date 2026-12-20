@@ -2,16 +2,19 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { QUEUE_CATEGORIES, QueueCategoryKey } from '@/lib/stats';
-import { colors, radii, spacing, touchTarget } from '@/theme';
+import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 type Props = {
   value: QueueCategoryKey;
   onChange: (key: QueueCategoryKey) => void;
 };
 
-/** 큐 타입 필터 칩 행. 선택 칩만 옅은 시안 표면 + 시안 보더/텍스트.
- *  칩은 작게 보이되 터치 영역은 48dp (바깥 Pressable 이 세로 여백을 가짐) */
+/**
+ * 큐 타입 필터. 테두리 알약 대신 가벼운 텍스트/면 칩으로 둔다.
+ * 칩은 작게 보이되 터치 영역은 48dp 확보.
+ */
 export function QueueFilter({ value, onChange }: Props) {
+  const { colors, isDark } = useTheme();
   return (
     <ScrollView
       horizontal
@@ -22,6 +25,8 @@ export function QueueFilter({ value, onChange }: Props) {
     >
       {QUEUE_CATEGORIES.map((cat) => {
         const selected = cat.key === value;
+        const selectedBg = isDark ? colors.highlightSurface : colors.surface;
+        const selectedFg = isDark ? 'highlight' : 'text';
         return (
           <Pressable
             key={cat.key}
@@ -35,11 +40,20 @@ export function QueueFilter({ value, onChange }: Props) {
               <View
                 style={[
                   styles.chip,
-                  selected ? styles.chipSelected : styles.chipDefault,
-                  pressed && !selected && { backgroundColor: colors.hover },
+                  {
+                    backgroundColor: selected
+                      ? selectedBg
+                      : pressed
+                        ? colors.hover
+                        : colors.transparent,
+                  },
                 ]}
               >
-                <Text variant="caption" color={selected ? 'primary' : 'textSecondary'}>
+                <Text
+                  variant="caption"
+                  color={selected ? selectedFg : 'textMuted'}
+                  style={selected ? styles.selectedText : undefined}
+                >
                   {cat.label}
                 </Text>
               </View>
@@ -52,29 +66,20 @@ export function QueueFilter({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // 48dp 터치 영역이 만드는 세로 여백을 주변 간격과 상쇄
-  scroll: { marginVertical: -spacing.md },
+  scroll: { marginVertical: -spacing.sm },
   row: {
-    gap: spacing.xxs,
-    paddingHorizontal: spacing.xxs,
+    gap: spacing.xs,
   },
   hit: {
     minHeight: touchTarget,
     justifyContent: 'center',
-    paddingHorizontal: spacing.xxs,
   },
   chip: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 6,
+    borderRadius: radii.md,
   },
-  chipDefault: {
-    backgroundColor: colors.transparent,
-    borderColor: colors.border,
-  },
-  chipSelected: {
-    backgroundColor: colors.primarySurface,
-    borderColor: colors.primaryBorder,
+  selectedText: {
+    fontWeight: '700',
   },
 });

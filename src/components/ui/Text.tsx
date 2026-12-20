@@ -1,15 +1,12 @@
 import { Text as RNText, TextProps as RNTextProps, StyleSheet } from 'react-native';
 
-import { colors, TypographyVariant, typography } from '@/theme';
+import { ThemeColors, TypographyVariant, typography, useTheme } from '@/theme';
 
-type Color = keyof Pick<
-  typeof colors,
-  'text' | 'textSecondary' | 'textMuted' | 'textDisabled' | 'primary' | 'onPrimary'
->;
+type ColorKey = keyof ThemeColors;
 
 export type TextProps = RNTextProps & {
   variant?: TypographyVariant;
-  color?: Color | string;
+  color?: ColorKey | string;
   align?: 'left' | 'center' | 'right';
   /** 숫자 정렬용 고정폭 숫자 */
   tabular?: boolean;
@@ -23,6 +20,7 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
+  const { colors } = useTheme();
   const resolved = (colors as Record<string, string>)[color] ?? color;
   return (
     <RNText

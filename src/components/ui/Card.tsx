@@ -1,6 +1,6 @@
 import { View, ViewProps, StyleSheet } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme';
+import { radii, spacing, useTheme } from '@/theme';
 
 export type CardProps = ViewProps & {
   /** 표면 단차: base(surface) | elevated */
@@ -8,8 +8,9 @@ export type CardProps = ViewProps & {
   padded?: boolean;
 };
 
-/** 얇은 보더 + 미묘한 표면 단차로 영역을 분리하는 기본 카드 (드롭섀도 미사용) */
+/** 테두리·그림자 없는 인셋 그룹 시트 컨테이너 */
 export function Card({ elevated, padded = true, style, ...rest }: CardProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={[
@@ -26,8 +27,7 @@ export function Card({ elevated, padded = true, style, ...rest }: CardProps) {
 const styles = StyleSheet.create({
   base: {
     borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    overflow: 'hidden',
   },
   padded: {
     padding: spacing.lg,

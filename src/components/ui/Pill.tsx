@@ -1,29 +1,24 @@
 import { View, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
-import { colors, radii, spacing } from '@/theme';
+import { radii, spacing, useTheme } from '@/theme';
 
 export type PillProps = {
   label: string;
-  /** 텍스트/보더 색 (기본 중립). 강조가 필요한 곳에만 색 지정 */
+  /** 텍스트 색 (기본 textSecondary) */
   color?: string;
-  /** 옅은 표면 배경 */
+  /** 채움 표면 색 (기본 chipBg) */
   surface?: string;
-  border?: string;
 };
 
-/** 작은 라벨/태그. 기본은 보더 없는 중립 텍스트, 색 지정 시 옅은 표면 + 보더 */
-export function Pill({ label, color, surface, border }: PillProps) {
-  const tinted = !!surface;
+/** 테두리 없는 소형 마이크로 라벨 */
+export function Pill({ label, color, surface }: PillProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.base,
-        tinted && {
-          backgroundColor: surface,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: border ?? 'transparent',
-        },
+        { backgroundColor: surface ?? colors.chipBg },
       ]}
     >
       <Text variant="micro" color={color ?? colors.textSecondary}>
@@ -35,7 +30,7 @@ export function Pill({ label, color, surface, border }: PillProps) {
 
 const styles = StyleSheet.create({
   base: {
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: 6,
     paddingVertical: spacing.xxs,
     borderRadius: radii.sm,
     alignSelf: 'flex-start',

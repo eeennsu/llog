@@ -5,12 +5,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { ChampionStatsView } from '@/components/ChampionStatsView';
 import { MasteryStrip } from '@/components/MasteryStrip';
-import { MatchRow } from '@/components/MatchRow';
+import { GroupPosition, MatchRow } from '@/components/MatchRow';
 import { ProfileHeader } from '@/components/ProfileHeader';
 import { QueueFilter } from '@/components/QueueFilter';
-import { RankCard } from '@/components/RankCard';
+import { RankOverview } from '@/components/RankCard';
 import { RecentSummary } from '@/components/RecentSummary';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
+import { Card } from '@/components/ui/Card';
+import { Divider } from '@/components/ui/Divider';
 import { Text } from '@/components/ui/Text';
 import { EmptyState, ErrorView, Loading } from '@/components/ui/States';
 import {
@@ -25,7 +27,7 @@ import { ApiError, isRetryable } from '@/api/client';
 import { parseRiotId } from '@/lib/lol';
 import { matchInCategory, QUEUE_CATEGORIES, QueueCategoryKey } from '@/lib/stats';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radii, spacing, touchTarget } from '@/theme';
+import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 type ViewMode = 'matches' | 'stats';
 
@@ -35,6 +37,7 @@ const VIEW_OPTIONS: { key: ViewMode; label: string }[] = [
 ];
 
 export default function SummonerScreen() {
+  const { colors } = useTheme();
   const { riotId } = useLocalSearchParams<{ riotId: string }>();
   const parsed = useMemo(() => (riotId ? parseRiotId(riotId) : null), [riotId]);
 
@@ -123,7 +126,6 @@ export default function SummonerScreen() {
 
   const solo = ranks.data?.find((e) => e.queueType === 'RANKED_SOLO_5x5');
   const flex = ranks.data?.find((e) => e.queueType === 'RANKED_FLEX_SR');
-  // 새로고침 실패 시 캐시된 데이터가 있으면 그대로 보여준다
   const rankStatus = ranks.isLoading ? 'loading' : ranks.isError && !ranks.data ? 'error' : 'success';
   const detailsLoading = settledCount < total;
   const queueLabel = QUEUE_CATEGORIES.find((c) => c.key === queue)?.label ?? '';
@@ -138,6 +140,8 @@ export default function SummonerScreen() {
     matchIds.refetch();
   };
 
+  const showRecentSummary = matchIds.isLoading || detailsLoading || filteredMatches.length > 0;
+
   const header = (
     <View style={styles.headerWrap}>
       <ProfileHeader
@@ -145,6 +149,7 @@ export default function SummonerScreen() {
         tagLine={account.data!.tagLine}
         profileIconId={summoner.data?.profileIconId}
         level={summoner.data?.summonerLevel}
+        summaryLine="KR 서버"
         favorite={fav}
         onToggleFavorite={() =>
           toggleFavorite({
@@ -158,35 +163,34 @@ export default function SummonerScreen() {
         }
       />
 
-      <View style={styles.ranks}>
-        <RankCard label="솔로 랭크" entry={solo} status={rankStatus} />
-        <RankCard label="자유 랭크" entry={flex} status={rankStatus} />
+      {/* 통합 랭크 + 최근 폼 그룹 시트 (주/부 비대칭) */}
+      <Card style={styles.overviewCard}>
+        <RankOverview solo={solo} flex={flex} status={rankStatus} />
+        {showRecentSummary ? (
+          <>
+            <Divider />
+            <RecentSummary
+              matches={filteredMatches}
+              puuid={puuid}
+              queueLabel={queue === 'all' ? undefined : queueLabel}
+              loading={matchIds.isLoading || detailsLoading}
+            />
+          </>
+        ) : null}
+      </Card>
+
+      <View style={styles.controls}>
+        <SegmentedToggle options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
+        <QueueFilter value={queue} onChange={setQueue} />
       </View>
 
-      {/* 정찰용 한눈 판정: 선택된 큐 기준으로 집계해 아래 목록과 같은 표본을 말한다 */}
-      <RecentSummary
-        matches={filteredMatches}
-        puuid={puuid}
-        queueLabel={queue === 'all' ? undefined : queueLabel}
-        loading={matchIds.isLoading || detailsLoading}
-      />
-
-      <Text variant="caption" color="textMuted" style={[styles.label, { marginTop: spacing.sm }]}>
-        최근 전적
-      </Text>
-
-      {/* 굵은 선택(무엇을 볼지) → 세부 선택(어느 큐) 순서 */}
-      <SegmentedToggle options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
-      <QueueFilter value={queue} onChange={setQueue} />
-
       {viewMode === 'stats' ? (
-        <>
+        <View style={styles.statsWrap}>
           <ChampionStatsView
             matches={filteredMatches}
             puuid={puuid}
             loading={detailsLoading}
           />
-          {/* 숙련도는 누적 기록이라 정찰 경로가 아닌 통계 뷰에 둔다 */}
           {masteries.isError && !masteries.data ? (
             <Text variant="caption" color="textMuted" style={styles.label}>
               챔피언 숙련도를 불러오지 못했습니다 · 당겨서 새로고침
@@ -199,20 +203,31 @@ export default function SummonerScreen() {
               <MasteryStrip masteries={masteries.data} />
             </View>
           ) : null}
-        </>
+        </View>
       ) : null}
     </View>
   );
 
+  const listData = viewMode === 'matches' ? filteredIds : [];
+
   return (
     <Wrapper title={account.data!.gameName}>
       <FlatList
-        data={viewMode === 'matches' ? filteredIds : []}
+        data={listData}
         keyExtractor={(id) => id}
-        renderItem={({ item }) => <MatchRow matchId={item} puuid={puuid} now={now} />}
+        renderItem={({ item, index }) => {
+          const position: GroupPosition =
+            listData.length === 1
+              ? 'only'
+              : index === 0
+                ? 'first'
+                : index === listData.length - 1
+                  ? 'last'
+                  : 'middle';
+          return <MatchRow matchId={item} puuid={puuid} now={now} position={position} />;
+        }}
         ListHeaderComponent={header}
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         showsVerticalScrollIndicator={false}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
@@ -236,7 +251,6 @@ export default function SummonerScreen() {
               onRetry={isRetryable(matchIds.error) ? () => matchIds.refetch() : undefined}
             />
           ) : queue !== 'all' && detailsLoading ? (
-            // 상세가 아직 안 와서 큐를 판별하지 못한 상태 — "없음"으로 단정하지 않는다
             <Loading label="필터 적용 중…" />
           ) : queue !== 'all' ? (
             <EmptyState
@@ -254,13 +268,16 @@ export default function SummonerScreen() {
               <Loading />
             </View>
           ) : viewMode === 'stats' && matchIds.hasNextPage ? (
-            // 통계 모드는 리스트가 비어 onEndReached 가 안 뜨므로 수동 버튼으로 표본 보충
             <Pressable
               onPress={() => matchIds.fetchNextPage()}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.loadMore, pressed && { backgroundColor: colors.hover }]}
+              style={({ pressed }) => [
+                styles.loadMore,
+                { backgroundColor: colors.primary },
+                pressed && { opacity: 0.85 },
+              ]}
             >
-              <Text variant="bodyStrong" color="primary" align="center">
+              <Text variant="bodyStrong" color="onPrimary" align="center">
                 전적 더 불러오기
               </Text>
             </Pressable>
@@ -272,8 +289,9 @@ export default function SummonerScreen() {
 }
 
 function Wrapper({ title, children }: { title: string; children: React.ReactNode }) {
+  const { colors } = useTheme();
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['bottom']}>
       <Stack.Screen options={{ title }} />
       {children}
     </SafeAreaView>
@@ -281,19 +299,18 @@ function Wrapper({ title, children }: { title: string; children: React.ReactNode
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1 },
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.huge },
-  headerWrap: { gap: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md },
-  ranks: { flexDirection: 'row', gap: spacing.md },
+  headerWrap: { gap: spacing.md + 2, paddingTop: spacing.xs, paddingBottom: spacing.md },
+  overviewCard: { gap: spacing.lg },
+  controls: { gap: spacing.sm },
+  statsWrap: { gap: spacing.lg },
   masterySection: { gap: spacing.sm },
-  label: { marginLeft: spacing.xs, letterSpacing: 0.5 },
+  label: { marginLeft: spacing.xs },
   loadMore: {
     marginTop: spacing.md,
     minHeight: touchTarget,
     justifyContent: 'center',
     borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.primaryBorder,
-    backgroundColor: colors.primarySurface,
   },
 });

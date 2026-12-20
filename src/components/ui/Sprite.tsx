@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
 
-import { colors, radii } from '@/theme';
+import { radii, useTheme } from '@/theme';
 
 /** 아이템/스펠/룬 등 작은 정사각 게임 아이콘 */
 export function Sprite({
@@ -13,6 +13,7 @@ export function Sprite({
   size?: number;
   rounded?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <Image
       source={uri ? { uri } : undefined}
@@ -22,6 +23,7 @@ export function Sprite({
           width: size,
           height: size,
           borderRadius: rounded ? size / 2 : radii.sm,
+          backgroundColor: colors.surfaceSunken,
         },
       ]}
       contentFit="cover"
@@ -32,8 +34,6 @@ export function Sprite({
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: colors.surfaceSunken,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    overflow: 'hidden',
   },
 });

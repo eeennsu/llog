@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 import { ChampionStatRow } from '@/components/ChampionStatRow';
+import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { EmptyState } from '@/components/ui/States';
 import { aggregateChampionStats } from '@/lib/stats';
@@ -35,14 +36,20 @@ export function ChampionStatsView({ matches, puuid, loading }: Props) {
       <Text variant="caption" color="textMuted" style={styles.header}>
         최근 {totalGames}경기 기준{loading ? ' · 불러오는 중…' : ''}
       </Text>
-      {stats.map((stat) => (
-        <ChampionStatRow key={stat.championName} stat={stat} />
-      ))}
+      <Card padded={false}>
+        {stats.map((stat, idx) => (
+          <ChampionStatRow
+            key={stat.championName}
+            stat={stat}
+            showDivider={idx < stats.length - 1}
+          />
+        ))}
+      </Card>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  header: { marginLeft: spacing.xs, letterSpacing: 0.5 },
+  header: { marginLeft: spacing.xs },
 });
