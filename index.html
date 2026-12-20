@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLog — League of Legends match history for mobile</title>
+  <meta name="description" content="LLog is a personal, non-commercial League of Legends match history app for mobile, fixed to the Korean (KR) server.">
+  <style>
+    :root { --bg: #0E0F12; --surface: #16181D; --border: #262A33; --text: #E6E8EC; --muted: #9AA0AA; --primary: #22D3EE; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+    h1 { font-size: 40px; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 40px 0 12px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    a { color: var(--primary); }
+    .lead { font-size: 18px; color: var(--text); }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
+    .shots figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .shots img { width: 100%; display: block; border-radius: 8px; }
+    .shots figcaption { font-size: 14px; color: var(--muted); padding: 8px 4px 0; }
+    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LLog</h1>
+  <p class="lead">A personal, non-commercial League of Legends match history app for mobile (Android / iOS), built with Expo and React Native. Fixed to the Korean (KR) server.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Search a player by Riot ID (<code>gameName#tagLine</code>).</li>
+    <li>Show the player's profile, Solo/Flex ranked status, top champion masteries and recent matches with infinite scroll.</li>
+    <li>Open a match to see the full scoreboard for all 10 participants: KDA, CS, damage, items, spells and runes.</li>
+    <li>Aggregate the loaded matches per champion (games, win rate, average KDA and CS) with a queue filter.</li>
+  </ul>
+
+  <h2>Screenshots</h2>
+  <p>Android prototype. The screenshots use sample data.</p>
+  <div class="shots">
+    <figure><img src="site/summoner-matches.jpg" alt="Summoner profile with ranked status and recent matches" loading="lazy"><figcaption>Profile and recent matches</figcaption></figure>
+    <figure><img src="site/match-detail.jpg" alt="Match detail scoreboard for 10 participants" loading="lazy"><figcaption>Match detail</figcaption></figure>
+    <figure><img src="site/summoner-champions.jpg" alt="Per-champion statistics with queue filter" loading="lazy"><figcaption>Champion stats</figcaption></figure>
+  </div>
+
+  <h2>Riot API usage</h2>
+  <ul>
+    <li>ACCOUNT-V1, SUMMONER-V4, LEAGUE-V4, CHAMPION-MASTERY-V4, MATCH-V5. Static assets come from Data Dragon.</li>
+    <li>Requests are made only when a user searches or scrolls. Match details are immutable and cached.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <ul>
+    <li>No user accounts, no ads, no analytics, no data resale.</li>
+    <li>Recent searches and favorites are stored only on the user's device.</li>
+  </ul>
+
+  <h2>Source</h2>
+  <p><a href="https://github.com/eeennsu/llog">github.com/eeennsu/llog</a></p>
+
+  <footer>
+    LLog isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+  </footer>
+</main>
+</body>
+</html>
