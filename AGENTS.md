@@ -21,7 +21,7 @@ npm install --no-save sharp       # 아래 스크립트만 쓰는 패키지라 p
 node scripts/generate-brand-assets.js   # 아이콘/스플래시 재생성
 ```
 
-검증은 `typecheck`·`lint`·`test` 통과 + 앱 구동 후 홈에서 API 키를 등록하고 KR 계정 1건을 프로필 → 랭크 → 매치목록 → 매치상세 순으로 조회하고, 에러 케이스(키 없음 401 / 만료 키 403 / 잘못된 Riot ID 404 / rate limit 429)에서 에러 뷰가 뜨는지 확인한다.
+검증은 `typecheck`·`lint`·`test` 통과다. 화면이나 요청 경로(키 저장·재시도 포함)를 바꿨을 때만 기기 검증을 더한다: 앱을 띄워 홈에서 API 키를 등록하고 KR 계정 1건을 프로필 → 랭크 → 매치목록 → 매치상세 순으로 조회하고, 에러 케이스(키 없음 401 / 만료 키 403 / 잘못된 Riot ID 404 / rate limit 429)에서 에러 뷰가 뜨는지 확인한다.
 Expo web에서는 Riot API가 CORS를 막아 조회가 실패한다. 동작 확인은 Android 기기나 에뮬레이터로 한다.
 
 ### 릴리즈 APK
@@ -36,6 +36,8 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a   # PowerShell은 .\gradlew.bat
 # 결과: android/app/build/outputs/apk/release/app-release.apk
 ```
+
+`npx expo run:android`와 `npx expo prebuild`는 `package.json`의 `android`·`ios` 스크립트를 `expo run:*`로 바꾼다. 돌린 뒤에는 `expo start --android`·`expo start --ios`로 되돌린다.
 
 릴리즈 빌드는 prebuild 템플릿대로 디버그 키스토어로 서명된다. 개인 설치용이라 그대로 둔다. 키스토어가 바뀌면 기존 앱을 지우고 다시 깔아야 한다.
 
